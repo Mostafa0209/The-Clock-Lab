@@ -25,7 +25,7 @@
     nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { text-decoration: none; font-weight: 800; letter-spacing: -.03em; font-size: 1.3rem; }
     .brand span { color: var(--green); }
-    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 18px; align-items: center; }
     .nav-links a { text-decoration: none; font-size: .93rem; font-weight: 700; }
     .nav-links a:hover { color: var(--green); }
     .hero { overflow: hidden; background: linear-gradient(135deg, #173d31 0%, #256b4a 65%, #43805e 100%); color: white; }
@@ -88,7 +88,8 @@
     .contact a { color: var(--lime); }
     footer { padding: 24px 0; background: #10271f; color: #b8c8c0; font-size: .84rem; }
     @media (max-width: 800px) {
-      .nav-links { display: none; }
+      nav { flex-wrap: wrap; gap: 8px; padding: 12px 0; }
+      .nav-links { display: flex; flex-wrap: wrap; gap: 10px 16px; }
       .hero-grid, .section-head, .contact-grid { grid-template-columns: 1fr; }
       .hero-grid { min-height: auto; gap: 25px; }
       .clock-art { width: 230px; }
@@ -113,6 +114,7 @@
         <a href="#publications">Publications</a>
         <a href="#protocols">Protocols</a>
         <a href="#people">People</a>
+        <a href="relax.html">Relax</a>
         <a href="#contact">Contact</a>
       </div>
     </nav>
@@ -312,3 +314,4 @@
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
+

@@ -1,0 +1,31 @@
+THE CLOCK LAB — RELAX / CHESS UPDATE
+
+1. Extract the ZIP file.
+2. Open https://github.com/Mostafa0209/The-Clock-Lab
+3. Select the biology branch.
+4. Choose Add file > Upload files and upload the seven website files below
+   to the repository root (the same place as the existing index.html).
+5. Commit changes to biology.
+6. Wait for GitHub Pages to refresh. Then open the website and select Relax.
+
+REPLACE THESE EXISTING FILES:
+  index.html
+  arabidopsis-diurnal.html
+  rhythmicity.html
+
+ADD THESE NEW FILES:
+  relax.html
+  relax.js
+  chess-engine.js
+  chess-worker.js
+
+Do not upload this instruction file or delete the existing dataset, scripts,
+protocols, or data folders. Do not upload the ZIP itself.
+
+Public page after deployment:
+https://mostafa0209.github.io/The-Clock-Lab/relax.html
+
+Features: Easy, Normal, Hard; White or Black; undo full turns; flip board;
+check and checkmate detection; legal-move indicators; castling, en passant,
+promotion, draws, captured pieces, move history, and ranked move hints with
+strategic explanations. Chess analysis runs in the browser without a server.
