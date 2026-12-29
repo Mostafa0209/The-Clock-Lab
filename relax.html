@@ -17,6 +17,18 @@
     dialog{border:1px solid var(--line);border-radius:10px;box-shadow:0 20px 70px #16352c55;background:var(--paper);color:var(--ink);padding:22px;max-width:calc(100% - 32px)}dialog::backdrop{background:#12352c80}.promotions{display:flex;gap:8px;margin:15px 0 4px}.promotions button{font:2.4rem/1.4 'Segoe UI Symbol','DejaVu Sans',serif;min-width:58px;background:#edf3e6;color:var(--ink);border:1px solid var(--line);border-radius:6px}.promotions button:hover{background:#d7e7d2}footer{background:#10271f;color:#b8c8c0;padding:22px 0;font-size:.81rem}
     @media(max-width:940px){nav{flex-wrap:wrap;gap:8px;padding:13px 0}.nav-links{gap:15px;justify-content:flex-start}.game-grid{grid-template-columns:1fr;max-width:680px;margin:auto}.side{grid-template-columns:1fr 1fr;align-items:start}.coach-panel{grid-column:1/-1;grid-row:1}.piece{font-size:clamp(30px,8.5vw,64px)}}
     @media(max-width:570px){.container{width:calc(100% - 22px)}.hero{padding:24px 0}.nav-links{gap:9px 14px}.nav-links a{font-size:.8rem}.game-grid{gap:14px}.board-panel,.control-panel,.coach-panel,.history-panel{padding:12px}.side{grid-template-columns:1fr}.coach-panel{grid-column:auto;grid-row:auto}.board-frame{padding:4px}.board-top{align-items:flex-start}.status{font-size:.78rem}.piece{font-size:clamp(26px,9vw,55px)}.actions .btn{font-size:.78rem}.captured{font-size:.82rem}}
+    /* Fixed tracks keep every chess square identical regardless of piece glyphs. */
+    .board{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));container-type:inline-size}
+    .sq{min-height:0;min-width:0;overflow:hidden}
+    .piece{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(19px,5.5vw,60px);font-size:9.25cqw;line-height:1}
+    .coach-panel .panel-head{margin-bottom:0}
+    .coach-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd9ca;border-radius:6px;background:#e8efe7;color:var(--green);padding:7px 10px;font-size:.78rem;font-weight:800;white-space:nowrap}
+    .coach-toggle:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+    .coach-preview-note{margin-top:7px}
+    .coach-content{padding-top:10px}
+    .coach-content[hidden]{display:none}
+    @media(hover:none),(pointer:coarse){.coach-toggle .desktop-label{display:none}.coach-toggle .touch-label{display:inline}}
+    @media(hover:hover) and (pointer:fine){.coach-toggle .desktop-label{display:inline}.coach-toggle .touch-label{display:none}}
   </style>
 </head>
 <body>
@@ -32,7 +44,7 @@
     </section></div>
     <aside class="side">
       <section class="panel control-panel"><div class="panel-head"><h2 class="panel-title">Game settings</h2></div><div class="setting"><label for="difficulty">Difficulty</label><select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></div><div class="setting"><label for="color">Play as</label><select id="color"><option value="white">White</option><option value="black">Black</option></select></div><div class="actions"><button class="btn primary" id="newGame" type="button">New game</button><button class="btn" id="undo" type="button" disabled>Undo</button><button class="btn" id="flip" type="button">Flip board</button></div><div class="level-note" id="levelNote">Normal: balances tactics, material and positional play with a short search.</div></section>
-      <section class="panel coach-panel"><div class="panel-head"><h2 class="panel-title">Chess coach</h2><span class="coach-label">Best moves</span></div><p class="small">Suggestions for your current position. Select a suggestion to highlight it on the board.</p><div class="eval-wrap"><div class="eval-top"><span>White advantage</span><span id="evalText">Even · 0.00</span><span>Black</span></div><div class="evalbar" aria-label="Estimated position evaluation"><div class="white-share" id="evalShare"></div></div></div><div id="hints" class="hints" aria-live="polite"><div class="coach-empty">Finding candidate moves…</div></div><p class="coach-foot" id="coachFoot">Local chess search: material, development, central control and king safety. Scores are estimates, not guaranteed optimal play.</p></section>
+      <section class="panel coach-panel" id="coachPanel"><div class="panel-head"><h2 class="panel-title">Chess coach</h2><button class="coach-toggle" id="coachToggle" type="button" aria-expanded="false" aria-controls="coachContent"><span class="desktop-label">Hover for hints</span><span class="touch-label">Show / hide hints</span></button></div><p class="small coach-preview-note">Hints are hidden so you can think independently.</p><div class="coach-content" id="coachContent" hidden><p class="small">Suggestions for your current position. Select a suggestion to highlight it on the board.</p><div class="eval-wrap"><div class="eval-top"><span>White advantage</span><span id="evalText">Even · 0.00</span><span>Black</span></div><div class="evalbar" aria-label="Estimated position evaluation"><div class="white-share" id="evalShare"></div></div></div><div id="hints" class="hints" aria-live="polite"><div class="coach-empty">Finding candidate moves…</div></div><p class="coach-foot" id="coachFoot">Local chess search: material, development, central control and king safety. Scores are estimates, not guaranteed optimal play.</p></div></section>
       <section class="panel history-panel"><div class="panel-head"><h2 class="panel-title">Move history</h2><span class="small" id="moveCount">0 moves</span></div><div class="history" id="history"><div class="history-empty">Your moves will appear here.</div></div><p class="small">Undo returns to your previous turn, including the computer's reply.</p></section>
     </aside>
   </div></main>
@@ -40,5 +52,22 @@
   <footer><div class="container">The Clock Lab · Centre for Research in Agricultural Genomics (CRAG) · Barcelona, Spain</div></footer>
   <script src="chess-engine.js"></script>
   <script src="relax.js"></script>
+  <script>
+    (()=>{
+      const panel=document.getElementById('coachPanel'),toggle=document.getElementById('coachToggle'),content=document.getElementById('coachContent');
+      const desktop=window.matchMedia('(hover: hover) and (pointer: fine)');
+      let hovered=false,tapped=false,keyboard=false;
+      const sync=()=>{const show=desktop.matches?(hovered||keyboard):tapped;content.hidden=!show;toggle.setAttribute('aria-expanded',String(show));};
+      panel.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){hovered=true;sync();}});
+      panel.addEventListener('pointerleave',()=>{hovered=false;sync();});
+      panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){keyboard=true;sync();}});
+      panel.addEventListener('focusout',e=>{if(!panel.contains(e.relatedTarget)){keyboard=false;sync();}});
+      panel.addEventListener('pointerdown',()=>{keyboard=false;sync();});
+      toggle.addEventListener('click',()=>{if(!desktop.matches){tapped=!tapped;sync();}});
+      panel.addEventListener('keydown',e=>{if(e.key==='Escape'){keyboard=false;tapped=false;hovered=false;toggle.focus();keyboard=false;sync();}});
+      if(desktop.addEventListener)desktop.addEventListener('change',()=>{hovered=false;keyboard=false;tapped=false;sync();});
+      sync();
+    })();
+  </script>
 </body>
 </html>
